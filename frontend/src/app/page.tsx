@@ -12,6 +12,7 @@ import type { FulfillmentPlan, WishProfile } from "@/types/wish";
 
 export default function HomePage() {
   const [activePresetId, setActivePresetId] = useState<string>("maya");
+  const [threadId, setThreadId] = useState<string>("preset-maya");
   const [profile, setProfile] = useState<WishProfile>(MAYA_PLAN.profile);
   const [plan, setPlan] = useState<FulfillmentPlan>(MAYA_PLAN);
   const [isComposing, setIsComposing] = useState(false);
@@ -19,6 +20,7 @@ export default function HomePage() {
 
   const handleSelectPreset = (preset: WishPreset) => {
     setActivePresetId(preset.id);
+    setThreadId(`preset-${preset.id}`);
     setProfile(preset.profile);
     setPlan(preset.plan);
     setExportMessage(null);
@@ -38,26 +40,49 @@ export default function HomePage() {
     });
   };
 
-  const handleCompose = () => {
+  const handleCompose = async () => {
     setIsComposing(true);
     setExportMessage(null);
 
-    const alias = profile.child_alias.trim() || "Little Star";
-    const updatedPlan: FulfillmentPlan = {
-      ...plan,
-      wish_id: profile.wish_id,
-      overall_status: "PENDING",
-      profile: { ...profile, child_alias: alias },
-      child_keepsake: {
-        ...plan.child_keepsake,
-        headline: `${alias}'s Custom Wish Plan`,
-        wish_letter: `Oh ${alias}, what a wonderful wish! "${profile.wish_prompt || "Your special adventure"}" — our grown-up helpers are preparing every detail with plenty of care and rest.`,
-        scene_caption: `${alias} smiles brightly as their custom wish adventure begins.`,
-      },
-    };
+    try {
+      const alias = profile.child_alias.trim() || "Little Star";
+      const wishPrompt =
+        profile.wish_prompt.trim() || "A gentle, magical wish adventure";
 
-    setPlan(updatedPlan);
-    setIsComposing(false);
+      const response = await fetch("/api/wishes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          child_alias: alias,
+          age: profile.age,
+          wish_prompt: wishPrompt,
+          medical_allergy_notes: profile.medical_allergy_notes,
+          mobility_notes: profile.mobility_notes,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = (await response.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setExportMessage(
+          err.error ?? "Failed to compose wish plan with agents."
+        );
+        return;
+      }
+
+      const data = (await response.json()) as {
+        threadId: string;
+        plan: FulfillmentPlan;
+      };
+      setThreadId(data.threadId);
+      setPlan(data.plan);
+      setProfile(data.plan.profile);
+    } catch {
+      setExportMessage("Network error while contacting wish agents.");
+    } finally {
+      setIsComposing(false);
+    }
   };
 
   const handleToggleSafetyFlag = (flagId: string) => {
@@ -98,7 +123,7 @@ export default function HomePage() {
     }));
   };
 
-  const handleApproveRemainingAndExport = () => {
+  const handleApproveRemainingAndExport = async () => {
     const approvedPlan: FulfillmentPlan = {
       ...plan,
       overall_status: "APPROVED",
@@ -111,30 +136,37 @@ export default function HomePage() {
     };
     setPlan(approvedPlan);
 
-    const md = [
-      `# Make a Wish — Approved Fulfillment Brief`,
-      `**Child Alias:** ${approvedPlan.profile.child_alias} (Age ${approvedPlan.profile.age})`,
-      `**Estimated Total:** $${approvedPlan.total_estimated_usd.toLocaleString()}`,
-      `**Gate Status:** APPROVED`,
-      ``,
-      `## Steps`,
-      ...approvedPlan.steps.map(
-        (s) =>
-          `- **Step ${s.step_number}: ${s.title}** (${s.coordinator_role}) — $${s.step_total_usd.toLocaleString()}`
-      ),
-    ].join("\n");
+    try {
+      const response = await fetch(`/api/wishes/${threadId}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(approvedPlan),
+      });
 
-    const blob = new Blob([md], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `wish-plan-${approvedPlan.profile.child_alias
-      .toLowerCase()
-      .replace(/\s+/g, "-")}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+      const data = (await response.json()) as {
+        markdown?: string;
+        error?: string;
+      };
 
-    setExportMessage("All items approved & local Markdown brief downloaded.");
+      if (!response.ok || !data.markdown) {
+        setExportMessage(data.error ?? "Gatekeeper rejected export.");
+        return;
+      }
+
+      const blob = new Blob([data.markdown], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `wish-plan-${approvedPlan.profile.child_alias
+        .toLowerCase()
+        .replace(/\s+/g, "-")}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      setExportMessage("All items approved & Markdown brief downloaded.");
+    } catch {
+      setExportMessage("Network error while exporting approved brief.");
+    }
   };
 
   return (
