@@ -442,6 +442,9 @@
   .bg-\[\#845EF7\] {
     background-color: #845EF7;
   }
+  .bg-\[\#7950F2\] {
+    background-color: #7950F2;
+  }
   .bg-\[\#18181B\] {
     background-color: #18181B;
   }
@@ -519,6 +522,9 @@
   .p-5 {
     padding: calc(var(--spacing) * 5);
   }
+  .px-1 {
+    padding-inline: var(--spacing);
+  }
   .px-2\.5 {
     padding-inline: calc(var(--spacing) * 2.5);
   }
@@ -533,6 +539,9 @@
   }
   .py-0\.5 {
     padding-block: calc(var(--spacing) * 0.5);
+  }
+  .py-1 {
+    padding-block: var(--spacing);
   }
   .py-1\.5 {
     padding-block: calc(var(--spacing) * 1.5);
