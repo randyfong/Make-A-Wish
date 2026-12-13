@@ -8,6 +8,7 @@ import { ComparisonBanner } from "@/components/ComparisonBanner";
 import { ChildKeepsakeRail } from "@/components/ChildKeepsakeRail";
 import { GrownUpHelperRail } from "@/components/GrownUpHelperRail";
 import { MAYA_PLAN, WISH_PRESETS, type WishPreset } from "@/lib/presets";
+import { generateKeepsakeSvgDataUrl } from "@/lib/keepsake-image";
 import type { FulfillmentPlan, WishProfile } from "@/types/wish";
 
 export default function HomePage() {
@@ -199,13 +200,18 @@ export default function HomePage() {
           <ChildKeepsakeRail
             plan={plan}
             imageUrl={
-              plan.profile.wish_id === "wish_leo_comet"
-                ? "/images/keepsake-leo.jpg"
-                : plan.profile.wish_id === "wish_aisha_snowflake"
-                  ? "/images/keepsake-aisha.jpg"
-                  : plan.profile.wish_id === "wish_pippin_bull"
-                    ? "/images/keepsake-pippin.jpg"
-                    : "/images/keepsake-maya.jpg"
+              plan.profile.wish_id === "wish_maya_starlight"
+                ? "/images/keepsake-maya.jpg"
+                : plan.profile.wish_id === "wish_leo_comet"
+                  ? "/images/keepsake-leo.jpg"
+                  : plan.profile.wish_id === "wish_aisha_snowflake"
+                    ? "/images/keepsake-aisha.jpg"
+                    : plan.profile.wish_id === "wish_pippin_bull"
+                      ? "/images/keepsake-pippin.jpg"
+                      : generateKeepsakeSvgDataUrl(
+                          plan.profile,
+                          plan.child_keepsake
+                        )
             }
           />
         </div>
