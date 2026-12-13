@@ -20,10 +20,52 @@ export async function POST(request: Request) {
     let lastError: string | null = null;
 
     if (geminiKey) {
-      const imagenModels = [
-        "imagen-4.0-generate-001",
-        "imagen-3.0-generate-002",
+      const geminiImageModels = [
+        "gemini-2.5-flash-image",
+        "gemini-2.0-flash-exp-image-generation",
       ];
+
+      for (const model of geminiImageModels) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseModalities: ["IMAGE"],
+              },
+            }),
+          }
+        );
+
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: Array<{
+              content?: {
+                parts?: Array<{
+                  inlineData?: { mimeType?: string; data?: string };
+                }>;
+              };
+            }>;
+          };
+          const parts = data.candidates?.[0]?.content?.parts ?? [];
+          const imagePart = parts.find((p) => p.inlineData?.data);
+          if (imagePart?.inlineData?.data) {
+            const mime = imagePart.inlineData.mimeType || "image/png";
+            return NextResponse.json({
+              imageUrl: `data:${mime};base64,${imagePart.inlineData.data}`,
+            });
+          }
+        } else {
+          const errText = await res.text().catch(() => "");
+          lastError = `Gemini ${model} (${res.status}): ${errText || res.statusText}`;
+          console.error(lastError);
+        }
+      }
+
+      const imagenModels = ["imagen-4.0-generate-001"];
 
       for (const model of imagenModels) {
         const res = await fetch(
