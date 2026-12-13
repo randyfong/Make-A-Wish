@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Activity, CheckCircle2, Clock } from "lucide-react";
 import type { FulfillmentPlan } from "@/types/wish";
 
@@ -20,6 +21,17 @@ export function VercelBoardActivity({
   plan,
   threadId,
 }: VercelBoardActivityProps) {
+  const [updateCount, setUpdateCount] = useState(0);
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    setUpdateCount((count) => count + 1);
+  }, [plan, threadId]);
+
   const isApproved = plan.overall_status === "APPROVED";
 
   const transactions: BoardTransaction[] = [
@@ -70,7 +82,10 @@ export function VercelBoardActivity({
   ];
 
   return (
-    <section className="brutal-card rounded-2xl border-zinc-900 bg-white p-5">
+    <section
+      key={updateCount}
+      className="brutal-card animate-board-update rounded-2xl border-zinc-900 bg-white p-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg border-2 border-zinc-900 bg-[#E7F5FF] text-[#1971C2]">

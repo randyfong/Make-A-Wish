@@ -860,6 +860,19 @@
   border: 1.5px solid #18181b;
   box-shadow: 2px 2px 0px #18181b;
 }
+@keyframes board-update {
+  0% {
+    opacity: 0.55;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-board-update {
+  animation: board-update 350ms ease-out;
+}
 @property --tw-rotate-x {
   syntax: "*";
   inherits: false;
