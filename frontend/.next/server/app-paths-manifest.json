@@ -1,1 +1,6 @@
-{}
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/wishes/route": "app/api/wishes/route.js",
+  "/api/wishes/illustration/route": "app/api/wishes/illustration/route.js",
+  "/page": "app/page.js"
+}
