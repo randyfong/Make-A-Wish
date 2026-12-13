@@ -104,8 +104,13 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("Failed to generate illustration:", error);
+    const detail = error instanceof Error ? error.message : String(error);
+    const cause =
+      error instanceof Error && error.cause
+        ? ` (${error.cause instanceof Error ? error.cause.message : String(error.cause)})`
+        : "";
     return NextResponse.json(
-      { error: "Failed to generate illustration." },
+      { error: `Failed to generate illustration: ${detail}${cause}` },
       { status: 500 }
     );
   }
