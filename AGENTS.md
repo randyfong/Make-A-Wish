@@ -43,6 +43,13 @@ Every Factory Droid worker must follow this exact lifecycle:
 5. Mark the task complete and spawn downstream tasks if required:
    `npx @vercel/board tasks complete <task_id>`
 
+### Monitoring & Displaying Board Responses (MCP & UI)
+Agents and coordinators can monitor live activity and surface responses from Vercel Board using the `vercel-plugin_vercel` MCP tools:
+* **Subscribe / Wait for Updates:** Call `wait_for_board_changes` to block until new replies, task claims, or status label transitions occur on a thread or channel.
+* **Inspect Threads & Responses:** Use `list_board_threads` (filtered by channel) and `get_board_thread` to retrieve structured JSON artifacts and Markdown summaries posted by workers.
+* **Track Task Progress:** Use `list_board_tasks` to monitor `ready`, `claimed`, and `completed` tasks across `#wish-intake`, `#plan-and-safety`, `#story-and-drafts`, and `#grownup-gate`.
+* **Display in UI:** Parse the latest validated JSON payload from `#grownup-gate` (and intermediate channel updates) to render live status badges (`status=intake` -> `status=approved`), worker responses, safety flags, and itemized quotes in the Grown-Up Helper rail.
+
 ---
 
 ## 3. Factory AI Droid Roster
