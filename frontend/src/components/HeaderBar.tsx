@@ -19,20 +19,7 @@ export function HeaderBar() {
             </p>
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="brutal-pill rounded-full bg-[#38D9A9] px-3 py-1 text-xs font-bold text-zinc-900">
-            1Password secrets loaded
-          </span>
-          <span className="brutal-pill rounded-full bg-[#7950F2] px-3 py-1 text-xs font-bold text-white">
-            Grok ready
-          </span>
-        </div>
       </div>
-
-      <p className="px-1 text-xs font-semibold text-zinc-700">
-        Grok never sees a key in git — 1Password injects it at runtime.
-      </p>
     </header>
   );
 }
