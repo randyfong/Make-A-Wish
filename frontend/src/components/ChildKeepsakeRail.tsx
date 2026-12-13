@@ -5,7 +5,7 @@ import type { FulfillmentPlan } from "@/types/wish";
 
 interface ChildKeepsakeRailProps {
   plan: FulfillmentPlan;
-  imageUrl: string;
+  imageUrl: string | null;
 }
 
 export function ChildKeepsakeRail({ plan, imageUrl }: ChildKeepsakeRailProps) {
@@ -49,11 +49,22 @@ export function ChildKeepsakeRail({ plan, imageUrl }: ChildKeepsakeRailProps) {
         </div>
 
         <div className="mt-3 overflow-hidden rounded-xl border-2 border-zinc-900 bg-zinc-900">
-          <img
-            src={imageUrl}
-            alt={child_keepsake.illustration_prompt}
-            className="h-64 w-full object-cover"
-          />
+          {imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={child_keepsake.illustration_prompt}
+              className="h-64 w-full object-cover"
+            />
+          ) : (
+            <div
+              aria-label="Generating keepsake illustration"
+              className="flex h-64 w-full animate-pulse items-center justify-center bg-zinc-800 px-6 text-center"
+            >
+              <p className="text-xs font-semibold text-zinc-300">
+                A new image is being generated. Thanks for your patience
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </section>
