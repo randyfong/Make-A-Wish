@@ -4,9 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, CheckCircle2, Clock } from "lucide-react";
 import type { FulfillmentPlan } from "@/types/wish";
 
+export interface BoardAgentEvent {
+  id: string;
+  channel: string;
+  role: string;
+  action: string;
+  status: "completed" | "awaiting_approval" | "approved";
+  timestamp?: string;
+}
+
 interface VercelBoardActivityProps {
   plan: FulfillmentPlan;
   threadId: string;
+  events?: BoardAgentEvent[];
 }
 
 interface BoardTransaction {
@@ -20,6 +30,7 @@ interface BoardTransaction {
 export function VercelBoardActivity({
   plan,
   threadId,
+  events = [],
 }: VercelBoardActivityProps) {
   const [updateCount, setUpdateCount] = useState(0);
   const isFirstRender = useRef(true);
@@ -146,7 +157,7 @@ export function VercelBoardActivity({
       </div>
 
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {[...transactions].reverse().map((tx) => (
+        {[...transactions, ...events].reverse().map((tx) => (
           <div
             key={tx.id}
             className="flex items-start gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs"

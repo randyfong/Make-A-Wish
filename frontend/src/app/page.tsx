@@ -5,7 +5,10 @@ import { HeaderBar } from "@/components/HeaderBar";
 import { PresetGrid } from "@/components/PresetGrid";
 import { WishComposerForm } from "@/components/WishComposerForm";
 import { ComparisonBanner } from "@/components/ComparisonBanner";
-import { VercelBoardActivity } from "@/components/VercelBoardActivity";
+import {
+  VercelBoardActivity,
+  type BoardAgentEvent,
+} from "@/components/VercelBoardActivity";
 import { ChildKeepsakeRail } from "@/components/ChildKeepsakeRail";
 import { GrownUpHelperRail } from "@/components/GrownUpHelperRail";
 import { MAYA_PLAN, WISH_PRESETS, type WishPreset } from "@/lib/presets";
@@ -22,6 +25,7 @@ export default function HomePage() {
   );
   const [imageError, setImageError] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const [boardEvents, setBoardEvents] = useState<BoardAgentEvent[]>([]);
 
   const handleSelectPreset = (preset: WishPreset) => {
     setActivePresetId(preset.id);
@@ -124,42 +128,94 @@ export default function HomePage() {
     }
   };
 
+  const syncApprovalWithBoard = async (
+    updatedPlan: FulfillmentPlan,
+    action: {
+      type: "safety_flag" | "step" | "draft";
+      targetId: string | number;
+      approved: boolean;
+    }
+  ) => {
+    try {
+      const response = await fetch(`/api/wishes/${threadId}/approval`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: updatedPlan, action }),
+      });
+      if (!response.ok) return;
+      const data = (await response.json()) as {
+        plan?: FulfillmentPlan;
+        agentEvent?: BoardAgentEvent;
+      };
+      if (data.plan) {
+        setPlan(data.plan);
+      }
+      if (data.agentEvent) {
+        const event = data.agentEvent;
+        setBoardEvents((prev) => [...prev, event]);
+      }
+    } catch {
+      // Keep optimistic UI state if network fails
+    }
+  };
+
   const handleToggleSafetyFlag = (flagId: string) => {
     setExportMessage(null);
-    setPlan((prev) => ({
-      ...prev,
-      safety_flags: prev.safety_flags.map((f) =>
-        f.id === flagId ? { ...f, acknowledged: !f.acknowledged } : f
+    const target = plan.safety_flags.find((f) => f.id === flagId);
+    const nextApproved = target ? !target.acknowledged : true;
+    const updatedPlan: FulfillmentPlan = {
+      ...plan,
+      safety_flags: plan.safety_flags.map((f) =>
+        f.id === flagId ? { ...f, acknowledged: nextApproved } : f
       ),
-    }));
+    };
+    setPlan(updatedPlan);
+    void syncApprovalWithBoard(updatedPlan, {
+      type: "safety_flag",
+      targetId: flagId,
+      approved: nextApproved,
+    });
   };
 
   const handleToggleStepApproval = (stepNumber: number) => {
     setExportMessage(null);
-    setPlan((prev) => ({
-      ...prev,
-      steps: prev.steps.map((s) =>
+    const target = plan.steps.find((s) => s.step_number === stepNumber);
+    const nextApproved = target ? target.approval_status !== "APPROVED" : true;
+    const updatedPlan: FulfillmentPlan = {
+      ...plan,
+      steps: plan.steps.map((s) =>
         s.step_number === stepNumber
           ? {
               ...s,
-              approval_status:
-                s.approval_status === "APPROVED"
-                  ? "PENDING_APPROVAL"
-                  : "APPROVED",
+              approval_status: nextApproved ? "APPROVED" : "PENDING_APPROVAL",
             }
           : s
       ),
-    }));
+    };
+    setPlan(updatedPlan);
+    void syncApprovalWithBoard(updatedPlan, {
+      type: "step",
+      targetId: stepNumber,
+      approved: nextApproved,
+    });
   };
 
   const handleToggleDraftApproval = (draftId: string) => {
     setExportMessage(null);
-    setPlan((prev) => ({
-      ...prev,
-      outreach_drafts: prev.outreach_drafts.map((d) =>
-        d.id === draftId ? { ...d, approved: !d.approved } : d
+    const target = plan.outreach_drafts.find((d) => d.id === draftId);
+    const nextApproved = target ? !target.approved : true;
+    const updatedPlan: FulfillmentPlan = {
+      ...plan,
+      outreach_drafts: plan.outreach_drafts.map((d) =>
+        d.id === draftId ? { ...d, approved: nextApproved } : d
       ),
-    }));
+    };
+    setPlan(updatedPlan);
+    void syncApprovalWithBoard(updatedPlan, {
+      type: "draft",
+      targetId: draftId,
+      approved: nextApproved,
+    });
   };
 
   const handleApproveRemainingAndExport = async () => {
@@ -231,7 +287,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <VercelBoardActivity plan={plan} threadId={threadId} />
+      <VercelBoardActivity plan={plan} threadId={threadId} events={boardEvents} />
 
       <ComparisonBanner plan={plan} />
 
