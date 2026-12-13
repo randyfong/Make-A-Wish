@@ -6,9 +6,14 @@ import type { FulfillmentPlan } from "@/types/wish";
 interface ChildKeepsakeRailProps {
   plan: FulfillmentPlan;
   imageUrl: string | null;
+  imageError?: string | null;
 }
 
-export function ChildKeepsakeRail({ plan, imageUrl }: ChildKeepsakeRailProps) {
+export function ChildKeepsakeRail({
+  plan,
+  imageUrl,
+  imageError,
+}: ChildKeepsakeRailProps) {
   const { child_keepsake, profile } = plan;
 
   return (
@@ -55,6 +60,15 @@ export function ChildKeepsakeRail({ plan, imageUrl }: ChildKeepsakeRailProps) {
               alt={child_keepsake.illustration_prompt}
               className="h-64 w-full object-cover"
             />
+          ) : imageError ? (
+            <div
+              role="alert"
+              className="flex h-64 w-full items-center justify-center bg-zinc-900 px-6 text-center"
+            >
+              <p className="text-xs font-semibold text-rose-300">
+                {imageError}
+              </p>
+            </div>
           ) : (
             <div
               aria-label="Generating keepsake illustration"

@@ -20,6 +20,7 @@ export default function HomePage() {
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(
     null
   );
+  const [imageError, setImageError] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   const handleSelectPreset = (preset: WishPreset) => {
@@ -27,11 +28,13 @@ export default function HomePage() {
     setThreadId(`preset-${preset.id}`);
     setProfile(preset.profile);
     setPlan(preset.plan);
+    setImageError(null);
     setExportMessage(null);
   };
 
   const handleReset = () => {
     setActivePresetId("");
+    setImageError(null);
     setExportMessage(null);
     setProfile({
       wish_id: `wish_${Date.now()}`,
@@ -82,6 +85,7 @@ export default function HomePage() {
       setThreadId(data.threadId);
       setPlan(data.plan);
       setGeneratedImageUrl(null);
+      setImageError(null);
 
       void fetch("/api/wishes/illustration", {
         method: "POST",
@@ -92,14 +96,25 @@ export default function HomePage() {
         }),
       })
         .then(async (imgRes) => {
-          if (!imgRes.ok) return;
-          const imgData = (await imgRes.json()) as { imageUrl?: string };
+          const imgData = (await imgRes.json().catch(() => ({}))) as {
+            imageUrl?: string;
+            error?: string;
+          };
+          if (!imgRes.ok) {
+            setImageError(
+              imgData.error ||
+                `Image generation failed (HTTP ${imgRes.status}).`
+            );
+            return;
+          }
           if (imgData.imageUrl) {
             setGeneratedImageUrl(imgData.imageUrl);
+          } else {
+            setImageError("No image URL returned by illustration API.");
           }
         })
         .catch(() => {
-          // Keep fallback keepsake illustration if image API is unavailable
+          setImageError("Network error while generating keepsake illustration.");
         });
       setProfile(data.plan.profile);
     } catch {
@@ -224,6 +239,7 @@ export default function HomePage() {
         <div className="lg:col-span-5">
           <ChildKeepsakeRail
             plan={plan}
+            imageError={imageError}
             imageUrl={
               plan.profile.wish_id === "wish_maya_starlight"
                 ? "/images/keepsake-maya.jpg"
