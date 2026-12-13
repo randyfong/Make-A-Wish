@@ -5,6 +5,7 @@ import { HeaderBar } from "@/components/HeaderBar";
 import { PresetGrid } from "@/components/PresetGrid";
 import { WishComposerForm } from "@/components/WishComposerForm";
 import { ComparisonBanner } from "@/components/ComparisonBanner";
+import { VercelBoardActivity } from "@/components/VercelBoardActivity";
 import { ChildKeepsakeRail } from "@/components/ChildKeepsakeRail";
 import { GrownUpHelperRail } from "@/components/GrownUpHelperRail";
 import { MAYA_PLAN, WISH_PRESETS, type WishPreset } from "@/lib/presets";
@@ -214,6 +215,8 @@ export default function HomePage() {
           />
         </div>
       </section>
+
+      <VercelBoardActivity plan={plan} threadId={threadId} />
 
       <ComparisonBanner plan={plan} />
 
