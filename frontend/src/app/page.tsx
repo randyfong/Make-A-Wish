@@ -198,7 +198,15 @@ export default function HomePage() {
         <div className="lg:col-span-5">
           <ChildKeepsakeRail
             plan={plan}
-            imageUrl="/images/maya-keepsake.svg"
+            imageUrl={
+              plan.profile.wish_id === "wish_leo_comet"
+                ? "/images/keepsake-leo.jpg"
+                : plan.profile.wish_id === "wish_aisha_snowflake"
+                  ? "/images/keepsake-aisha.jpg"
+                  : plan.profile.wish_id === "wish_pippin_bull"
+                    ? "/images/keepsake-pippin.jpg"
+                    : "/images/keepsake-maya.jpg"
+            }
           />
         </div>
         <div className="lg:col-span-7">
