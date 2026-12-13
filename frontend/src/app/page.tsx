@@ -17,6 +17,9 @@ export default function HomePage() {
   const [profile, setProfile] = useState<WishProfile>(MAYA_PLAN.profile);
   const [plan, setPlan] = useState<FulfillmentPlan>(MAYA_PLAN);
   const [isComposing, setIsComposing] = useState(false);
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(
+    null
+  );
   const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   const handleSelectPreset = (preset: WishPreset) => {
@@ -78,6 +81,26 @@ export default function HomePage() {
       };
       setThreadId(data.threadId);
       setPlan(data.plan);
+      setGeneratedImageUrl(null);
+
+      void fetch("/api/wishes/illustration", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: data.plan.child_keepsake.illustration_prompt,
+          wish_id: data.plan.profile.wish_id,
+        }),
+      })
+        .then(async (imgRes) => {
+          if (!imgRes.ok) return;
+          const imgData = (await imgRes.json()) as { imageUrl?: string };
+          if (imgData.imageUrl) {
+            setGeneratedImageUrl(imgData.imageUrl);
+          }
+        })
+        .catch(() => {
+          // Keep fallback keepsake illustration if image API is unavailable
+        });
       setProfile(data.plan.profile);
     } catch {
       setExportMessage("Network error while contacting wish agents.");
@@ -208,7 +231,8 @@ export default function HomePage() {
                     ? "/images/keepsake-aisha.jpg"
                     : plan.profile.wish_id === "wish_pippin_bull"
                       ? "/images/keepsake-pippin.jpg"
-                      : generateKeepsakeSvgDataUrl(
+                      : generatedImageUrl ??
+                        generateKeepsakeSvgDataUrl(
                           plan.profile,
                           plan.child_keepsake
                         )
