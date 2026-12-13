@@ -17,32 +17,45 @@ export async function POST(request: Request) {
 
     const geminiKey =
       process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-    if (geminiKey) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${geminiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            instances: [{ prompt }],
-            parameters: {
-              sampleCount: 1,
-              aspectRatio: "16:9",
-            },
-          }),
-        }
-      );
+    let lastError: string | null = null;
 
-      if (res.ok) {
-        const data = (await res.json()) as {
-          predictions?: Array<{ bytesBase64Encoded?: string; mimeType?: string }>;
-        };
-        const prediction = data.predictions?.[0];
-        if (prediction?.bytesBase64Encoded) {
-          const mime = prediction.mimeType || "image/png";
-          return NextResponse.json({
-            imageUrl: `data:${mime};base64,${prediction.bytesBase64Encoded}`,
-          });
+    if (geminiKey) {
+      const imagenModels = [
+        "imagen-4.0-generate-001",
+        "imagen-3.0-generate-002",
+      ];
+
+      for (const model of imagenModels) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:predict?key=${geminiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              instances: [{ prompt }],
+              parameters: {
+                sampleCount: 1,
+                aspectRatio: "16:9",
+              },
+            }),
+          }
+        );
+
+        if (res.ok) {
+          const data = (await res.json()) as {
+            predictions?: Array<{ bytesBase64Encoded?: string; mimeType?: string }>;
+          };
+          const prediction = data.predictions?.[0];
+          if (prediction?.bytesBase64Encoded) {
+            const mime = prediction.mimeType || "image/png";
+            return NextResponse.json({
+              imageUrl: `data:${mime};base64,${prediction.bytesBase64Encoded}`,
+            });
+          }
+        } else {
+          const errText = await res.text().catch(() => "");
+          lastError = `Gemini ${model} (${res.status}): ${errText || res.statusText}`;
+          console.error(lastError);
         }
       }
     }
@@ -76,6 +89,10 @@ export async function POST(request: Request) {
           return NextResponse.json({ imageUrl: item.url });
         }
       }
+    }
+
+    if (lastError) {
+      return NextResponse.json({ error: lastError }, { status: 502 });
     }
 
     return NextResponse.json(
