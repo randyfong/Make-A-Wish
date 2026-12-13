@@ -33,13 +33,18 @@ export function VercelBoardActivity({
   }, [plan, threadId]);
 
   const isApproved = plan.overall_status === "APPROVED";
+  const ackedFlags = plan.safety_flags.filter((f) => f.acknowledged).length;
+  const approvedSteps = plan.steps.filter(
+    (s) => s.approval_status === "APPROVED"
+  ).length;
+  const approvedDrafts = plan.outreach_drafts.filter((d) => d.approved).length;
 
   const transactions: BoardTransaction[] = [
     {
       id: "tx-intake",
       channel: "#wish-intake",
       role: "intake-structurer",
-      action: `Claimed & normalized WishProfile for ${plan.profile.child_alias}`,
+      action: `Claimed & normalized WishProfile for ${plan.profile.child_alias}; spawned #plan-and-safety tasks`,
       status: "completed",
     },
     {
@@ -69,6 +74,34 @@ export function VercelBoardActivity({
       role: "outreach-drafter",
       action: `Posted ${plan.outreach_drafts.length} UNSENT drafts to #grownup-gate`,
       status: "completed",
+    },
+    {
+      id: "tx-gate-flags",
+      channel: "#grownup-gate",
+      role: "gatekeeper-exporter",
+      action: `Safety flags: ${ackedFlags}/${plan.safety_flags.length} acknowledged`,
+      status:
+        ackedFlags === plan.safety_flags.length
+          ? "approved"
+          : "awaiting_approval",
+    },
+    {
+      id: "tx-gate-steps",
+      channel: "#grownup-gate",
+      role: "gatekeeper-exporter",
+      action: `Itinerary steps: ${approvedSteps}/${plan.steps.length} approved`,
+      status:
+        approvedSteps === plan.steps.length ? "approved" : "awaiting_approval",
+    },
+    {
+      id: "tx-gate-drafts",
+      channel: "#grownup-gate",
+      role: "gatekeeper-exporter",
+      action: `Outreach drafts: ${approvedDrafts}/${plan.outreach_drafts.length} approved (UNSENT)`,
+      status:
+        approvedDrafts === plan.outreach_drafts.length
+          ? "approved"
+          : "awaiting_approval",
     },
     {
       id: "tx-gate",
