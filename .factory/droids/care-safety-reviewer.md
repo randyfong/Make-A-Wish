@@ -6,12 +6,12 @@
 ## Purpose
 Review `WishProfile` for clinical/accessibility constraints, mandatory safety flags, pause/rest protocols, and required human sign-offs.
 
-## Standard Worker Loop
-1. Poll ready tasks: `npx @vercel/board tasks --ready #plan-and-safety --label role=safety`
-2. Claim atomically: `npx @vercel/board tasks claim <task_id>`
-3. Validate input against `WishProfileSchema` and produce `SafetyReview` JSON.
-4. Post structured artifact + Markdown summary: `npx @vercel/board post #plan-and-safety --thread <thread_id> --json '<payload>'`
-5. Mark complete: `npx @vercel/board tasks complete <task_id>`
+## Standard Worker Loop (Vercel Board MCP)
+1. **Poll:** Call `list_board_tasks` (filter by channel `#plan-and-safety`, `role=safety`, status `ready`).
+2. **Claim:** Call `claim_board_task` on the selected `task_id`.
+3. **Read Context & Validate:** Call `get_board_thread`, validate input against `WishProfileSchema`, and produce `SafetyReview` JSON.
+4. **Post Artifact:** Call `reply_to_board_thread` in `#plan-and-safety` with the `SafetyReview` JSON + Markdown summary.
+5. **Complete:** Call `update_board_task_claim` to mark the task completed.
 
 ## Input
 `WishProfile`

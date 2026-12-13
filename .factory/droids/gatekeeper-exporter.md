@@ -6,12 +6,12 @@
 ## Purpose
 Consolidate thread artifacts, enforce the human-in-the-loop approval gate, and produce the final exportable Markdown packet once all approvals are recorded.
 
-## Standard Worker Loop
-1. Poll ready tasks: `npx @vercel/board tasks --ready #grownup-gate --label role=gatekeeper`
-2. Claim atomically: `npx @vercel/board tasks claim <task_id>`
-3. Validate consolidated state against `FulfillmentPlanSchema` (`src/types/wish.ts`).
-4. Post consolidated state / export packet: `npx @vercel/board post #grownup-gate --thread <thread_id> --json '<payload>'`
-5. Mark complete: `npx @vercel/board tasks complete <task_id>`
+## Standard Worker Loop (Vercel Board MCP)
+1. **Poll:** Call `list_board_tasks` (filter by channel `#grownup-gate`, `role=gatekeeper`, status `ready`).
+2. **Claim:** Call `claim_board_task` on the selected `task_id`.
+3. **Read Context & Validate:** Call `get_board_thread` and validate consolidated state against `FulfillmentPlanSchema` (`src/types/wish.ts`).
+4. **Post Artifact:** Call `reply_to_board_thread` in `#grownup-gate` with the consolidated state / export packet.
+5. **Complete:** Call `update_board_task_claim` to mark the task completed.
 
 ## Input
 Consolidated thread artifacts + UI approval state toggles.

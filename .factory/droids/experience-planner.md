@@ -6,12 +6,12 @@
 ## Purpose
 Design a 3-step experiential itinerary with named coordinator/vendor roles, duration/rest buffers, and itemized `line_items` reconciled against `SafetyReview`.
 
-## Standard Worker Loop
-1. Poll ready tasks: `npx @vercel/board tasks --ready #plan-and-safety --label role=planner`
-2. Claim atomically: `npx @vercel/board tasks claim <task_id>`
-3. Validate against `WishProfileSchema` and `VendorStepQuoteSchema` (`src/types/wish.ts`).
-4. Post structured `FulfillmentBudget` artifact + Markdown summary: `npx @vercel/board post #plan-and-safety --thread <thread_id> --json '<payload>'`
-5. Mark complete: `npx @vercel/board tasks complete <task_id>`
+## Standard Worker Loop (Vercel Board MCP)
+1. **Poll:** Call `list_board_tasks` (filter by channel `#plan-and-safety`, `role=planner`, status `ready`).
+2. **Claim:** Call `claim_board_task` on the selected `task_id`.
+3. **Read Context & Validate:** Call `get_board_thread` and validate against `WishProfileSchema` and `VendorStepQuoteSchema` (`src/types/wish.ts`).
+4. **Post Artifact:** Call `reply_to_board_thread` in `#plan-and-safety` with the `FulfillmentBudget` JSON + Markdown summary.
+5. **Complete & Spawn:** Call `update_board_task_claim` to mark the task completed, then call `create_board_task` to spawn downstream tasks in `#story-and-drafts` (`role=story` and `role=outreach`).
 
 ## Input
 `WishProfile` (+ reconciles against `SafetyReview` once posted).

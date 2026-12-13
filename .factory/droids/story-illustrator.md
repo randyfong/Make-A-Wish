@@ -6,12 +6,12 @@
 ## Purpose
 Create a warm, jargon-free child-facing wish narrative and keepsake illustration prompt.
 
-## Standard Worker Loop
-1. Poll ready tasks: `npx @vercel/board tasks --ready #story-and-drafts --label role=story`
-2. Claim atomically: `npx @vercel/board tasks claim <task_id>`
-3. Generate `ChildKeepsake` JSON (`headline`, `wish_letter`, `scene_caption`, `illustration_prompt`).
-4. Post structured artifact + Markdown summary: `npx @vercel/board post #story-and-drafts --thread <thread_id> --json '<payload>'`
-5. Mark complete: `npx @vercel/board tasks complete <task_id>`
+## Standard Worker Loop (Vercel Board MCP)
+1. **Poll:** Call `list_board_tasks` (filter by channel `#story-and-drafts`, `role=story`, status `ready`).
+2. **Claim:** Call `claim_board_task` on the selected `task_id`.
+3. **Read Context & Generate:** Call `get_board_thread` and generate `ChildKeepsake` JSON (`headline`, `wish_letter`, `scene_caption`, `illustration_prompt`).
+4. **Post Artifact:** Call `reply_to_board_thread` in `#story-and-drafts` with the `ChildKeepsake` JSON + Markdown summary.
+5. **Complete:** Call `update_board_task_claim` to mark the task completed.
 
 ## Input
 `WishProfile` + reconciled itinerary steps.

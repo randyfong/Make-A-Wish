@@ -6,12 +6,12 @@
 ## Purpose
 Generate two `UNSENT` alias-only outreach drafts (`family_caregiver` and `venue_vendor`) gated behind explicit human approval.
 
-## Standard Worker Loop
-1. Poll ready tasks: `npx @vercel/board tasks --ready #story-and-drafts --label role=outreach`
-2. Claim atomically: `npx @vercel/board tasks claim <task_id>`
-3. Generate two `OutreachDraft` objects (`family_caregiver` and `venue_vendor`).
-4. Post structured artifact + Markdown summary to `#grownup-gate`: `npx @vercel/board post #grownup-gate --thread <thread_id> --json '<payload>'`
-5. Mark complete: `npx @vercel/board tasks complete <task_id>`
+## Standard Worker Loop (Vercel Board MCP)
+1. **Poll:** Call `list_board_tasks` (filter by channel `#story-and-drafts`, `role=outreach`, status `ready`).
+2. **Claim:** Call `claim_board_task` on the selected `task_id`.
+3. **Read Context & Generate:** Call `get_board_thread` and generate two `OutreachDraft` objects (`family_caregiver` and `venue_vendor`).
+4. **Post Artifact:** Call `reply_to_board_thread` in `#grownup-gate` with the `OutreachDraft` JSON + Markdown summary.
+5. **Complete & Spawn:** Call `update_board_task_claim` to mark the task completed, then call `create_board_task` to spawn `role=gatekeeper` in `#grownup-gate`.
 
 ## Input
 `WishProfile` + `SafetyReview` + `FulfillmentBudget`
