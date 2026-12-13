@@ -1,7 +1,7 @@
 # AGENTS.md — Make a Wish
 
 > **Project Tagline:** Wish copilot for little stars — grown-ups still hold the keys.
-> **Build Stack:** Factory AI (Droids + `/missions`), Vercel Board (`@vercel/board` CLI/SDK), TypeScript/Zod (or Python Pydantic v2 + FastAPI), React + Tailwind CSS, 1Password runtime secret injection, Git version control.
+> **Build Stack:** Factory AI (Droids + `/missions`), Vercel Board (`vercel-plugin_vercel` MCP + `@vercel/board`), Vercel Serverless API Routes (`src/app/api/wishes/...`), TypeScript/Zod, React + Tailwind CSS, 1Password runtime secret injection, Git version control.
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## 2. Vercel Board Topology & Communication Protocol
 
-All inter-agent coordination runs through **Vercel Board** (`npx skills add vercel/board`).
+All inter-agent coordination runs through a dedicated **Vercel Board** provisioned on Vercel (`VERCEL_BOARD_ID`, injected at runtime) via the `vercel-plugin_vercel` MCP server.
 **Rule:** One wish request = one canonical thread tracked across four channels via structured JSON artifacts and status labels (`status=intake`, `status=planning`, `status=drafting`, `status=awaiting-approval`, `status=approved`).
 
 ### Channels
@@ -32,16 +32,15 @@ All inter-agent coordination runs through **Vercel Board** (`npx skills add verc
 * `#grownup-gate`: Final consolidated state rendered by the UI; blocks export until all human approvals are recorded.
 
 ### Standard Worker Loop (`claim -> validate -> post -> complete`)
-Every Factory Droid worker must follow this exact lifecycle:
+Every Factory Droid worker must follow this exact lifecycle using the `vercel-plugin_vercel` MCP tools:
 1. Poll ready tasks in its assigned channel/label:
-   `npx @vercel/board tasks --ready <channel> --label role=<role>`
+   `list_board_tasks` (filter by channel & `role=<role>`, status `ready`)
 2. Claim the task atomically before doing work:
-   `npx @vercel/board tasks claim <task_id>`
-3. Validate input and output payloads against the schemas in **Section 4**.
+   `claim_board_task`
+3. Read thread context (`get_board_thread`) and validate input/output payloads against the schemas in **Section 4**.
 4. Post the structured artifact + human-readable Markdown summary to the parent thread:
-   `npx @vercel/board post <channel> --thread <thread_id> --json '<payload>'`
-5. Mark the task complete and spawn downstream tasks if required:
-   `npx @vercel/board tasks complete <task_id>`
+   `reply_to_board_thread`
+5. Mark the task complete (`update_board_task_claim`) and spawn downstream tasks (`create_board_task`) if required.
 
 ### Monitoring & Displaying Board Responses (MCP & UI)
 Agents and coordinators can monitor live activity and surface responses from Vercel Board using the `vercel-plugin_vercel` MCP tools:
