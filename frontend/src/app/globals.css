@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #f6f4f9;
+    color: #18181b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+}
+
+.brutal-card {
+  border: 2px solid #18181b;
+  box-shadow: 3px 3px 0px #18181b;
+}
+
+.brutal-pill {
+  border: 1.5px solid #18181b;
+  box-shadow: 2px 2px 0px #18181b;
+}

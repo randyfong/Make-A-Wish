@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480">
+  <defs>
+    <radialGradient id="spaceBg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="60%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <radialGradient id="earthGlow" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#spaceBg)"/>
+  <!-- Stars -->
+  <circle cx="90" cy="70" r="2.5" fill="#fef08a"/>
+  <circle cx="180" cy="140" r="1.8" fill="#ffffff"/>
+  <circle cx="260" cy="55" r="2.2" fill="#fde047"/>
+  <circle cx="520" cy="80" r="2" fill="#ffffff"/>
+  <circle cx="640" cy="110" r="2.8" fill="#fef08a"/>
+  <circle cx="710" cy="60" r="1.5" fill="#ffffff"/>
+  <circle cx="430" cy="45" r="2" fill="#bae6fd"/>
+  <!-- Giant Space Window Frame -->
+  <rect x="40" y="30" width="720" height="420" rx="28" fill="none" stroke="#475569" stroke-width="14"/>
+  <!-- Earth -->
+  <circle cx="230" cy="270" r="155" fill="url(#earthGlow)" stroke="#7dd3fc" stroke-width="4" stroke-opacity="0.5"/>
+  <path d="M160 200 Q210 180 245 220 T290 280 Q240 310 190 280 Z" fill="#4ade80" opacity="0.75"/>
+  <path d="M130 290 Q175 270 195 320 T155 380 Z" fill="#4ade80" opacity="0.7"/>
+  <!-- Astronaut Child -->
+  <circle cx="480" cy="240" r="46" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+  <circle cx="480" cy="240" r="32" fill="#fed7aa"/>
+  <circle cx="470" cy="236" r="4" fill="#1e293b"/>
+  <circle cx="490" cy="236" r="4" fill="#1e293b"/>
+  <path d="M472 250 Q480 258 488 250" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+  <rect x="445" y="286" width="70" height="90" rx="22" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+  <rect x="462" y="306" width="36" height="24" rx="6" fill="#38bdf8" stroke="#1e293b" stroke-width="2"/>
+  <!-- Waving Arm -->
+  <path d="M445 305 L395 255" stroke="#f8fafc" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="392" cy="252" r="11" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+  <!-- Shooting Star Message -->
+  <path d="M392 252 Q310 160 220 110" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="8 8"/>
+  <polygon points="220,110 228,124 242,126 230,136 234,150 220,142 206,150 210,136 198,126 212,124" fill="#fde047"/>
+</svg>
