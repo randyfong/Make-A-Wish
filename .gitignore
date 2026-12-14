@@ -7,3 +7,4 @@ node_modules
 .factory/logs/
 .factory/tmp/
 wish-plan-*.md
+.vercel
