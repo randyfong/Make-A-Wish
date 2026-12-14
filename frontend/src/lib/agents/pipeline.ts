@@ -118,10 +118,131 @@ function runCareSafetyReviewer(profile: WishProfile): {
  * Stage 2b: experience-planner
  * Builds 3 concrete experiential steps with deterministic pricing rubric.
  */
+interface WishThemeConfig {
+  headlineSuffix: string;
+  step1Title: string;
+  step1Role: string;
+  step1Keepsake: string;
+  step1LaborRate: number;
+  step1KeepsakePrice: number;
+  step2Prefix: string;
+  step2Role: string;
+  step2LaborRate: number;
+  step3Title: string;
+  step3Role: string;
+  step3Keepsake: string;
+  step3KeepsakePrice: number;
+  sceneVerb: string;
+  letterClosing: string;
+}
+
+function detectWishTheme(wishPrompt: string): WishThemeConfig {
+  const text = wishPrompt.toLowerCase();
+
+  if (/(santa|north pole|elf|elves|sleigh|reindeer|christmas|holiday|snow)/.test(text)) {
+    return {
+      headlineSuffix: "North Pole Workshop Adventure",
+      step1Title: "Cozy Elf Gear Fitting & Hot Cocoa Welcome",
+      step1Role: "Holiday Wish Coordinator & Costume Artisan",
+      step1Keepsake: "Personalized Elf Apron & North Pole Badge",
+      step1LaborRate: 105,
+      step1KeepsakePrice: 90,
+      step2Prefix: "Workshop & Sleigh Experience",
+      step2Role: "North Pole Experience Director & Accessibility Lead",
+      step2LaborRate: 140,
+      step3Title: "Fireside Storytime & Keepsake Ornament Finale",
+      step3Role: "Family Care Liaison & Holiday Photographer",
+      step3Keepsake: "Hand-Painted Keepsake Ornament & Photo Book",
+      step3KeepsakePrice: 95,
+      sceneVerb: "steps into a twinkling winter workshop filled with warm cocoa and holiday magic",
+      letterClosing: "The elves are already warming up the workshop and saving a quiet, cozy corner just for you.",
+    };
+  }
+
+  if (/(space|star|planet|astronaut|rocket|moon|galaxy|nasa|observatory)/.test(text)) {
+    return {
+      headlineSuffix: "Cosmic Explorer Mission",
+      step1Title: "Mission Briefing & Custom Flight Patch",
+      step1Role: "Mission Control Coordinator & Gear Designer",
+      step1Keepsake: "Custom Embroidered Flight Suit & Mission Patch",
+      step1LaborRate: 115,
+      step1KeepsakePrice: 110,
+      step2Prefix: "Zero-Gravity & Starlight Mission",
+      step2Role: "Planetarium Director & Accessibility Lead",
+      step2LaborRate: 145,
+      step3Title: "Starlight Lounge Debrief & Star Chart Finale",
+      step3Role: "Family Care Liaison & Mission Photographer",
+      step3Keepsake: "Framed Constellation Map & Mission Logbook",
+      step3KeepsakePrice: 90,
+      sceneVerb: "puts on a custom mission badge and gazes up at a glowing galaxy made just for them",
+      letterClosing: "Mission Control has cleared your launch window with plenty of time to stargaze and rest.",
+    };
+  }
+
+  if (/(ocean|sea|whale|dolphin|aquarium|mermaid|fish|beach|marine)/.test(text)) {
+    return {
+      headlineSuffix: "Ocean Wonder Expedition",
+      step1Title: "Explorer Welcome & Marine Discovery Kit",
+      step1Role: "Marine Wish Coordinator & Educator",
+      step1Keepsake: "Custom Ocean Explorer Vest & Field Guide",
+      step1LaborRate: 100,
+      step1KeepsakePrice: 85,
+      step2Prefix: "Private Tidepool & Ocean Encounter",
+      step2Role: "Aquarium Experience Lead & Accessibility Specialist",
+      step2LaborRate: 130,
+      step3Title: "Calm Cove Celebration & Keepsake Finale",
+      step3Role: "Family Care Liaison & Underwater Photographer",
+      step3Keepsake: "Framed Ocean Memory Print & Shell Keepsake",
+      step3KeepsakePrice: 80,
+      sceneVerb: "discovers a serene, shimmering underwater world at their own gentle pace",
+      letterClosing: "The waves are calm and a quiet, front-row ocean view is reserved just for you.",
+    };
+  }
+
+  if (/(paint|art|draw|music|sing|dance|theater|stage|craft|studio)/.test(text)) {
+    return {
+      headlineSuffix: "Creative Studio Showcase",
+      step1Title: "Artist Studio Welcome & Custom Supply Kit",
+      step1Role: "Creative Wish Producer & Studio Mentor",
+      step1Keepsake: "Personalized Artist Smock & Pro Brush Set",
+      step1LaborRate: 105,
+      step1KeepsakePrice: 100,
+      step2Prefix: "Private Studio Creation",
+      step2Role: "Lead Teaching Artist & Accessibility Coordinator",
+      step2LaborRate: 125,
+      step3Title: "Private Gallery Viewing & Keepsake Finale",
+      step3Role: "Family Care Liaison & Gallery Photographer",
+      step3Keepsake: "Archival Framed Artwork & Studio Portfolio",
+      step3KeepsakePrice: 110,
+      sceneVerb: "brings their imagination to life in a sunlit, peaceful creative studio",
+      letterClosing: "Your private studio table is set with your favorite colors and a cozy spot to take breaks.",
+    };
+  }
+
+  return {
+    headlineSuffix: "Dream Wish Adventure",
+    step1Title: "Private Welcome & Custom Keepsake Prep",
+    step1Role: "Lead Wish Coordinator & Keepsake Artisan",
+    step1Keepsake: "Custom Keepsake Welcome Pack",
+    step1LaborRate: 110,
+    step1KeepsakePrice: 95,
+    step2Prefix: "Core Wish Adventure",
+    step2Role: "Venue Experience Director & Accessibility Lead",
+    step2LaborRate: 135,
+    step3Title: "Quiet Celebration & Memory Keepsake Finale",
+    step3Role: "Family Care Liaison & Photographer",
+    step3Keepsake: "Framed Memory Keepsake & Story Card",
+    step3KeepsakePrice: 85,
+    sceneVerb: "steps into a warm, magical storybook scene made just for their wish",
+    letterClosing: "A special, cozy adventure is being prepared just for you—with plenty of time to explore, smile, and rest whenever you like.",
+  };
+}
+
 function runExperiencePlanner(profile: WishProfile): {
   steps: VendorStepQuote[];
   total_estimated_usd: number;
 } {
+  const theme = detectWishTheme(profile.wish_prompt);
   const isLowCrowd =
     profile.constraint_tags.includes("immunocompromised") ||
     profile.constraint_tags.includes("low_crowd");
@@ -136,8 +257,8 @@ function runExperiencePlanner(profile: WishProfile): {
   const rawSteps: VendorStepQuote[] = [
     {
       step_number: 1,
-      title: "Private Welcome & Custom Keepsake Prep",
-      coordinator_role: "Lead Wish Coordinator & Keepsake Artisan",
+      title: theme.step1Title,
+      coordinator_role: theme.step1Role,
       duration_minutes: 45,
       rest_buffer_minutes: hasFatigue ? 25 : 15,
       accessibility_notes: hasMobility
@@ -145,20 +266,20 @@ function runExperiencePlanner(profile: WishProfile): {
         : "Calm private check-in away from main lobby",
       line_items: [
         {
-          label: "Wish Coordinator Prep & Welcome (2hr min)",
+          label: `${theme.step1Role.split("&")[0].trim()} (2hr min)`,
           category: "labor",
           quantity: 2,
           unit: "hour",
-          unit_price_usd: 110,
-          subtotal_usd: 220,
+          unit_price_usd: theme.step1LaborRate,
+          subtotal_usd: theme.step1LaborRate * 2,
         },
         {
-          label: "Custom Keepsake Welcome Pack",
+          label: theme.step1Keepsake,
           category: "keepsake",
           quantity: 1,
           unit: "flat",
-          unit_price_usd: 95,
-          subtotal_usd: 95,
+          unit_price_usd: theme.step1KeepsakePrice,
+          subtotal_usd: theme.step1KeepsakePrice,
         },
       ],
       step_total_usd: 0,
@@ -166,10 +287,10 @@ function runExperiencePlanner(profile: WishProfile): {
     },
     {
       step_number: 2,
-      title: `Core Wish Adventure: ${profile.wish_prompt.slice(0, 42)}${
-        profile.wish_prompt.length > 42 ? "…" : ""
+      title: `${theme.step2Prefix}: ${profile.wish_prompt.slice(0, 38)}${
+        profile.wish_prompt.length > 38 ? "…" : ""
       }`,
-      coordinator_role: "Venue Experience Director & Accessibility Lead",
+      coordinator_role: theme.step2Role,
       duration_minutes: hasFatigue ? 75 : 90,
       rest_buffer_minutes: hasFatigue ? 30 : 20,
       accessibility_notes: isLowCrowd
@@ -188,12 +309,12 @@ function runExperiencePlanner(profile: WishProfile): {
           constraint_trigger: isLowCrowd ? "immunocompromised / low_crowd" : undefined,
         },
         {
-          label: "Experience Director & Specialist (2hr)",
+          label: `${theme.step2Role.split("&")[0].trim()} (2hr)`,
           category: "labor",
           quantity: 2,
           unit: "hour",
-          unit_price_usd: 135,
-          subtotal_usd: 270,
+          unit_price_usd: theme.step2LaborRate,
+          subtotal_usd: theme.step2LaborRate * 2,
         },
         {
           label: isLowCrowd
@@ -214,8 +335,8 @@ function runExperiencePlanner(profile: WishProfile): {
     },
     {
       step_number: 3,
-      title: "Quiet Celebration & Memory Keepsake Finale",
-      coordinator_role: "Family Care Liaison & Photographer",
+      title: theme.step3Title,
+      coordinator_role: theme.step3Role,
       duration_minutes: 40,
       rest_buffer_minutes: 20,
       accessibility_notes:
@@ -231,12 +352,12 @@ function runExperiencePlanner(profile: WishProfile): {
           constraint_trigger: hasFatigue ? "fatigue_90m" : undefined,
         },
         {
-          label: "Framed Memory Keepsake & Story Card",
+          label: theme.step3Keepsake,
           category: "keepsake",
           quantity: 1,
           unit: "flat",
-          unit_price_usd: 85,
-          subtotal_usd: 85,
+          unit_price_usd: theme.step3KeepsakePrice,
+          subtotal_usd: theme.step3KeepsakePrice,
         },
       ],
       step_total_usd: 0,
@@ -255,10 +376,11 @@ function runStoryIllustrator(
   profile: WishProfile
 ): FulfillmentPlan["child_keepsake"] {
   const alias = profile.child_alias;
+  const theme = detectWishTheme(profile.wish_prompt);
   return {
-    headline: `${alias}'s Starlight Wish Adventure`,
-    wish_letter: `Dear ${alias}, your wish to "${profile.wish_prompt}" has been heard by the stars! A special, cozy adventure is being prepared just for you—with plenty of time to explore, smile, and rest whenever you like.`,
-    scene_caption: `${alias} (age ${profile.age}) steps into a warm, magical storybook scene made just for their wish.`,
+    headline: `${alias}'s ${theme.headlineSuffix}`,
+    wish_letter: `Dear ${alias}, your wish to "${profile.wish_prompt}" has been heard by the stars! ${theme.letterClosing}`,
+    scene_caption: `${alias} (age ${profile.age}) ${theme.sceneVerb}.`,
     illustration_prompt: `Warm children's storybook illustration of a smiling ${profile.age}-year-old child (${alias}) experiencing "${profile.wish_prompt}", soft golden starlight, gentle watercolor textures, cozy and magical atmosphere, no text.`,
   };
 }

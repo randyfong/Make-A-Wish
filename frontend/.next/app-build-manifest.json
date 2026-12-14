@@ -20,6 +20,11 @@
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/api/wishes/illustration/route.js"
+    ],
+    "/api/wishes/[threadId]/approval/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/wishes/[threadId]/approval/route.js"
     ]
   }
 }

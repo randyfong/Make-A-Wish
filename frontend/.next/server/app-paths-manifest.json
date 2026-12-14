@@ -1,4 +1,5 @@
 {
+  "/api/wishes/[threadId]/approval/route": "app/api/wishes/[threadId]/approval/route.js",
   "/api/wishes/route": "app/api/wishes/route.js",
   "/api/wishes/illustration/route": "app/api/wishes/illustration/route.js",
   "/page": "app/page.js"
