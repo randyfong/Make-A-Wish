@@ -15,14 +15,14 @@ export function ComparisonBanner({ plan }: ComparisonBannerProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-5 space-y-2.5">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#E64980]">
-            What Grok Added
+            What We Added
           </span>
           <h2 className="text-base font-extrabold text-zinc-900">
-            Grok wrote this plan for your family
+            We wrote this plan for your family
           </h2>
           <ul className="space-y-1.5 text-xs leading-relaxed text-zinc-700 list-disc pl-4">
             <li>
-              Grok answered {alias}&apos;s actual wish in the letter — not a
+              We answered {alias}&apos;s actual wish in the letter — not a
               copy-paste holiday note
             </li>
             <li>
