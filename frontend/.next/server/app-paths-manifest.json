@@ -1,9 +1,1 @@
-{
-  "/api/wishes/[threadId]/approval/route": "app/api/wishes/[threadId]/approval/route.js",
-  "/api/wishes/[threadId]/route": "app/api/wishes/[threadId]/route.js",
-  "/api/wishes/[threadId]/approve/route": "app/api/wishes/[threadId]/approve/route.js",
-  "/api/wishes/illustration/route": "app/api/wishes/illustration/route.js",
-  "/api/wishes/route": "app/api/wishes/route.js",
-  "/_not-found/page": "app/_not-found/page.js",
-  "/page": "app/page.js"
-}
+{}
