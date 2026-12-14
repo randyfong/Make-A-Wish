@@ -299,37 +299,41 @@ export default function HomePage() {
         showTransactions={showBoardTransactions}
       />
 
-      <ComparisonBanner plan={plan} />
+      {showBoardTransactions && (
+        <>
+          <ComparisonBanner plan={plan} />
 
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <ChildKeepsakeRail
-            plan={plan}
-            imageError={imageError}
-            imageUrl={
-              plan.profile.wish_id === "wish_maya_starlight"
-                ? "/images/keepsake-maya.jpg"
-                : plan.profile.wish_id === "wish_leo_comet"
-                  ? "/images/keepsake-leo.jpg"
-                  : plan.profile.wish_id === "wish_aisha_snowflake"
-                    ? "/images/keepsake-aisha.jpg"
-                    : plan.profile.wish_id === "wish_pippin_bull"
-                      ? "/images/keepsake-pippin.jpg"
-                      : generatedImageUrl
-            }
-          />
-        </div>
-        <div className="lg:col-span-7">
-          <GrownUpHelperRail
-            plan={plan}
-            onToggleSafetyFlag={handleToggleSafetyFlag}
-            onToggleStepApproval={handleToggleStepApproval}
-            onToggleDraftApproval={handleToggleDraftApproval}
-            onApproveRemainingAndExport={handleApproveRemainingAndExport}
-            exportMessage={exportMessage}
-          />
-        </div>
-      </section>
+          <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <ChildKeepsakeRail
+                plan={plan}
+                imageError={imageError}
+                imageUrl={
+                  plan.profile.wish_id === "wish_maya_starlight"
+                    ? "/images/keepsake-maya.jpg"
+                    : plan.profile.wish_id === "wish_leo_comet"
+                      ? "/images/keepsake-leo.jpg"
+                      : plan.profile.wish_id === "wish_aisha_snowflake"
+                        ? "/images/keepsake-aisha.jpg"
+                        : plan.profile.wish_id === "wish_pippin_bull"
+                          ? "/images/keepsake-pippin.jpg"
+                          : generatedImageUrl
+                }
+              />
+            </div>
+            <div className="lg:col-span-7">
+              <GrownUpHelperRail
+                plan={plan}
+                onToggleSafetyFlag={handleToggleSafetyFlag}
+                onToggleStepApproval={handleToggleStepApproval}
+                onToggleDraftApproval={handleToggleDraftApproval}
+                onApproveRemainingAndExport={handleApproveRemainingAndExport}
+                exportMessage={exportMessage}
+              />
+            </div>
+          </section>
+        </>
+      )}
     </main>
   );
 }
