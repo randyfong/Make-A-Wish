@@ -26,6 +26,7 @@ export default function HomePage() {
   const [imageError, setImageError] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
   const [boardEvents, setBoardEvents] = useState<BoardAgentEvent[]>([]);
+  const [showBoardTransactions, setShowBoardTransactions] = useState(false);
 
   const handleSelectPreset = (preset: WishPreset) => {
     setActivePresetId(preset.id);
@@ -40,6 +41,8 @@ export default function HomePage() {
     setActivePresetId("");
     setImageError(null);
     setExportMessage(null);
+    setBoardEvents([]);
+    setShowBoardTransactions(false);
     setProfile({
       wish_id: `wish_${Date.now()}`,
       child_alias: "",
@@ -54,6 +57,8 @@ export default function HomePage() {
   const handleCompose = async () => {
     setIsComposing(true);
     setExportMessage(null);
+    setBoardEvents([]);
+    setShowBoardTransactions(true);
 
     try {
       const alias = profile.child_alias.trim() || "Little Star";
@@ -287,7 +292,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      <VercelBoardActivity plan={plan} threadId={threadId} events={boardEvents} />
+      <VercelBoardActivity
+        plan={plan}
+        threadId={threadId}
+        events={boardEvents}
+        showTransactions={showBoardTransactions}
+      />
 
       <ComparisonBanner plan={plan} />
 

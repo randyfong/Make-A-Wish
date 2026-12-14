@@ -26,6 +26,7 @@ interface VercelBoardActivityProps {
   plan: FulfillmentPlan;
   threadId: string;
   events?: BoardAgentEvent[];
+  showTransactions?: boolean;
 }
 
 interface BoardTransaction {
@@ -40,6 +41,7 @@ export function VercelBoardActivity({
   plan,
   threadId,
   events = [],
+  showTransactions = true,
 }: VercelBoardActivityProps) {
   const [updateCount, setUpdateCount] = useState(0);
   const isFirstRender = useRef(true);
@@ -238,7 +240,9 @@ export function VercelBoardActivity({
     },
   ];
 
-  const allTransactions = [...transactions, ...events].reverse();
+  const allTransactions = showTransactions
+    ? [...transactions, ...events].reverse()
+    : [];
 
   const statusBadge = (
     <span
@@ -252,41 +256,46 @@ export function VercelBoardActivity({
     </span>
   );
 
-  const transactionList = (
-    <div
-      className={
-        isPoppedOut
-          ? "mt-3 grid max-h-[60vh] grid-cols-1 gap-2 overflow-y-auto pr-1"
-          : "mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
-      }
-    >
-      {allTransactions.map((tx) => (
-        <div
-          key={tx.id}
-          className="flex items-start gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs"
-        >
-          {tx.status === "awaiting_approval" ? (
-            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E67700]" />
-          ) : (
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0CA678]" />
-          )}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[10px] font-bold text-[#6741D9]">
-                {tx.channel}
-              </span>
-              <span className="text-[10px] font-bold text-zinc-500">
-                {tx.role}
-              </span>
+  const transactionList =
+    allTransactions.length === 0 ? (
+      <p className="mt-3 rounded-xl border border-dashed border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs text-zinc-500">
+        No board transactions yet. Compose a wish plan to start agent activity.
+      </p>
+    ) : (
+      <div
+        className={
+          isPoppedOut
+            ? "mt-3 grid max-h-[60vh] grid-cols-1 gap-2 overflow-y-auto pr-1"
+            : "mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+        }
+      >
+        {allTransactions.map((tx) => (
+          <div
+            key={tx.id}
+            className="flex items-start gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs"
+          >
+            {tx.status === "awaiting_approval" ? (
+              <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E67700]" />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0CA678]" />
+            )}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] font-bold text-[#6741D9]">
+                  {tx.channel}
+                </span>
+                <span className="text-[10px] font-bold text-zinc-500">
+                  {tx.role}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-zinc-700">
+                {tx.action}
+              </p>
             </div>
-            <p className="mt-0.5 text-[11px] leading-snug text-zinc-700">
-              {tx.action}
-            </p>
           </div>
-        </div>
-      ))}
-    </div>
-  );
+        ))}
+      </div>
+    );
 
   if (isPoppedOut) {
     return (
