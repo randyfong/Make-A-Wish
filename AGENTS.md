@@ -17,6 +17,7 @@
 3. **Hard Human-in-the-Loop Gate:** No agent may send emails, trigger external webhooks, or unlock the final Markdown export until every `SAFETY FLAG` and `PENDING_APPROVAL` checklist item is explicitly approved by a human operator.
 4. **Deterministic Math Only:** LLMs generate individual `line_items` in JSON; application code computes all `step_total_usd` and `total_estimated_usd` sums.
 5. **Strict Typing & Modularity:** Explicit TypeScript interfaces/Zod schemas (no `any`) or Pydantic v2 models across all agent payloads and UI components, keeping UI rendering cleanly separated from pricing and gate logic.
+6. **Code-Only Git Updates & Separate Transaction Stream:** Factory droids and agents must only update Git with code changes (source code, configuration, tests, and `.factory/droids/` definitions). Stream all runtime transaction changes, wish state transitions, and board/agent event logs to a separate, gitignored file (e.g., `.factory/logs/transactions.jsonl`) rather than committing them to Git.
 
 ---
 
