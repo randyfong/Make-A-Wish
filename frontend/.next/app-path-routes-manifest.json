@@ -1,0 +1,9 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/api/wishes/[threadId]/approve/route": "/api/wishes/[threadId]/approve",
+  "/api/wishes/[threadId]/approval/route": "/api/wishes/[threadId]/approval",
+  "/api/wishes/[threadId]/route": "/api/wishes/[threadId]",
+  "/api/wishes/route": "/api/wishes",
+  "/api/wishes/illustration/route": "/api/wishes/illustration",
+  "/page": "/"
+}
