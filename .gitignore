@@ -8,3 +8,4 @@ node_modules
 .factory/tmp/
 wish-plan-*.md
 .vercel
+.next/
